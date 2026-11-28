@@ -1,4 +1,5 @@
 # Cabine d'essayage virtuelle (Desktop App)
+<img width="1376" height="768" alt="g1" src="https://github.com/user-attachments/assets/1dbaccd0-bb15-428d-bfd2-fc1395e7e99d" />
 
 Application desktop (Electron) pour **tester des vêtements en ligne sur un avatar avant de les acheter**.
 Inspirée d'une « dressing room » virtuelle : avatar, panier d'essai, looks enregistrés et assistant de style qui utilise la météo.
