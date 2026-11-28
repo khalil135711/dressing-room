@@ -1,0 +1,23 @@
+{
+  "name": "cabine-essayage-virtuelle",
+  "productName": "Cabine d'essayage virtuelle",
+  "version": "1.0.0",
+  "description": "Desktop app (Electron) pour tester des vêtements en ligne sur un avatar avant de les acheter, avec assistant météo.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "com.local.cabine-essayage",
+    "files": ["main.js", "preload.js", "renderer/**/*"],
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg" },
+    "linux": { "target": "AppImage" }
+  },
+  "license": "MIT"
+}

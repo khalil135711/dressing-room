@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>Cabine d'essayage virtuelle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Cabine <em>d'essayage</em></h1>
+    <p>Teste avant d'acheter.</p>
+    <span class="spacer"></span>
+    <button id="btnSettings" class="btn">⚙ Réglages IA</button>
+  </header>
+
+  <main class="layout">
+    <!-- Colonne gauche : garde-robe -->
+    <section class="panel" id="wardrobe">
+      <div class="panel-head">
+        <h2>Panier d'essai</h2>
+        <button id="btnAdd" class="btn primary">+ Ajouter</button>
+      </div>
+      <select id="filterCat" class="input"></select>
+      <div id="itemGrid" class="item-grid"></div>
+      <p id="emptyHint" class="hint">Ajoute un vêtement avec un lien de shop ou une image.</p>
+    </section>
+
+    <!-- Centre : scène -->
+    <section class="stage-col">
+      <div id="stage" class="stage"></div>
+      <div class="controls">
+        <label>Taille <input id="rngSize" type="range" min="8" max="95" step="0.5" /></label>
+        <label>Rotation <input id="rngRot" type="range" min="-45" max="45" step="1" /></label>
+        <button id="btnFlip" class="btn">Miroir</button>
+        <button id="btnFront" class="btn">Devant</button>
+        <button id="btnBack" class="btn">Derrière</button>
+        <button id="btnDel" class="btn danger">Retirer</button>
+      </div>
+      <div class="controls">
+        <button id="btnAvatar" class="btn">Ma photo</button>
+        <button id="btnMannequin" class="btn">Mannequin</button>
+        <select id="mode" class="input narrow" title="Mode d'essayage">
+          <option value="2d">Aperçu 2D</option>
+          <option value="ai">Essayage IA</option>
+        </select>
+        <button id="btnUndoAI" class="btn" title="Annuler le dernier essayage IA">↶ Annuler IA</button>
+        <button id="btnClear" class="btn">Tout enlever</button>
+        <span class="spacer"></span>
+        <span id="lookTotal" class="total">Total : 0,00 €</span>
+      </div>
+      <div class="controls">
+        <input id="lookName" class="input" placeholder="Nom du look…" />
+        <button id="btnSaveLook" class="btn primary">Enregistrer</button>
+        <button id="btnExport" class="btn">Exporter PNG</button>
+      </div>
+      <p class="hint small">Mode IA : clique un vêtement du panier pour le « porter » sur ta photo (1 essayage = 1 appel API). Mode 2D : glisse un vêtement sur l'avatar. Molette = taille. Astuce : une photo de face, bras le long du corps.</p>
+    </section>
+
+    <!-- Colonne droite : assistant + looks -->
+    <section class="panel" id="side">
+      <div class="panel-head"><h2>Style Assistant</h2></div>
+      <div class="assistant">
+        <div class="row">
+          <input id="city" class="input" placeholder="Ville" />
+          <button id="btnWeather" class="btn">Météo</button>
+        </div>
+        <div id="weatherCard" class="weather">Clique sur « Météo » pour charger la météo.</div>
+        <div class="chips" id="eventChips"></div>
+        <button id="btnSuggest" class="btn primary wide">Proposer des tenues</button>
+        <div id="suggestions"></div>
+      </div>
+
+      <div class="panel-head"><h2>Mes looks</h2></div>
+      <div id="looksList" class="looks"></div>
+    </section>
+  </main>
+
+  <!-- Dialog ajout vêtement -->
+  <dialog id="dlg">
+    <h3>Ajouter un vêtement</h3>
+    <div class="row">
+      <input id="urlInput" class="input" placeholder="Lien du produit (Zara, H&M, Zalando…)" />
+      <button id="btnFetch" class="btn">Importer</button>
+    </div>
+    <div class="row">
+      <label class="btn" for="fileInput">Ou choisir une image…</label>
+      <input id="fileInput" type="file" accept="image/*" hidden />
+      <span id="dlgStatus" class="hint small"></span>
+    </div>
+
+    <div class="dlg-body">
+      <div class="preview"><canvas id="preview" width="260" height="320"></canvas></div>
+      <div class="form">
+        <label>Nom <input id="fName" class="input" /></label>
+        <label>Catégorie <select id="fCat" class="input"></select></label>
+        <label>Style
+          <select id="fStyle" class="input">
+            <option value="casual">Décontracté</option>
+            <option value="sport">Sport</option>
+            <option value="formal">Chic / Travail</option>
+          </select>
+        </label>
+        <label>Chaleur
+          <select id="fWarm" class="input">
+            <option value="1">Léger (été)</option>
+            <option value="2" selected>Moyen (mi-saison)</option>
+            <option value="3">Chaud (hiver)</option>
+          </select>
+        </label>
+        <label>Prix (€) <input id="fPrice" class="input" type="number" step="0.01" min="0" /></label>
+        <label class="inline"><input id="fRemoveBg" type="checkbox" checked /> Retirer le fond</label>
+        <label>Tolérance du fond <input id="fTol" type="range" min="5" max="120" value="40" /></label>
+      </div>
+    </div>
+    <div class="row end">
+      <button id="btnCancel" class="btn">Annuler</button>
+      <button id="btnSaveItem" class="btn primary">Ajouter au panier</button>
+    </div>
+  </dialog>
+
+  <dialog id="dlgSettings">
+    <h3>Réglages de l'essayage IA</h3>
+    <p class="hint">L'essayage réaliste utilise le service <b>FASHN</b> (payant, par crédits). Crée un compte sur fashn.ai, génère une clé API et colle-la ici. Elle est stockée localement (chiffrée par ton système si possible).</p>
+    <p class="hint"><b>Confidentialité :</b> en mode IA, ta photo et l'image du vêtement sont envoyées à ce service pour générer l'image. N'utilise pas de photo que tu ne veux pas partager.</p>
+    <div class="row"><input id="keyInput" class="input" type="password" placeholder="Clé API FASHN" /></div>
+    <div id="keyStatus" class="hint small"></div>
+    <div class="row end">
+      <button id="btnKeyTest" class="btn">Tester</button>
+      <button id="btnKeyClear" class="btn danger">Supprimer la clé</button>
+      <button id="btnKeySave" class="btn primary">Enregistrer</button>
+      <button id="btnKeyClose" class="btn">Fermer</button>
+    </div>
+  </dialog>
+
+  <input id="avatarFile" type="file" accept="image/*" hidden />
+  <script src="default-avatar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
